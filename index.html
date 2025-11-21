@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>PromptGen - Prompt Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1020;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --accent-strong: rgba(129, 140, 248, 0.25);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: #1f2933;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --transition: 180ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 50%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .app-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.98));
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Dekorasi glow */
+    .glow-dot {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent-strong), transparent 65%);
+      top: -60px;
+      right: -40px;
+      opacity: 0.7;
+      pointer-events: none;
+      filter: blur(2px);
+    }
+
+    .glow-dot.glow-left {
+      top: auto;
+      bottom: -80px;
+      left: -40px;
+      right: auto;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.28), transparent 65%);
+    }
+
+    header {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+
+    .logo-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, rgba(129, 140, 248, 0.22), rgba(15, 23, 42, 1));
+      box-shadow: 0 12px 30px rgba(79, 70, 229, 0.55);
+    }
+
+    .logo-circle span {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 1rem;
+    }
+
+    .title-block h1 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-gradient {
+      background: linear-gradient(120deg, #a5b4fc, #e5e7eb);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+      max-width: 540px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 2.2fr);
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .app-card {
+        border-radius: 22px;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, rgba(15, 118, 110, 0.07), rgba(15, 23, 42, 0.95));
+      border-radius: 22px;
+      padding: 16px 16px 18px;
+      border: 1px solid rgba(30, 64, 175, 0.5);
+    }
+
+    .panel-secondary {
+      background: radial-gradient(circle at top right, rgba(129, 140, 248, 0.12), rgba(15, 23, 42, 0.98));
+      border-color: rgba(55, 65, 81, 0.7);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title-icon {
+      width: 7px;
+      height: 20px;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, #6366f1, #22c55e);
+    }
+
+    .panel-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    label span.hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    select,
+    input[type="text"],
+    textarea {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 12px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      padding: 9px 10px;
+      color: var(--text);
+      font-size: 0.83rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition), background 160ms ease;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 36px;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: rgba(129, 140, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.7), 0 10px 30px rgba(15, 23, 42, 0.9);
+      transform: translateY(-0.5px);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    textarea {
+      min-height: 60px;
+      max-height: 200px;
+      line-height: 1.5;
+    }
+
+    .inline-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .inline-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .video-only {
+      display: none;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(71, 85, 105, 0.85);
+      color: var(--muted);
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      transition: background var(--transition), border-color var(--transition), transform var(--transition), color var(--transition);
+      user-select: none;
+    }
+
+    .chip:hover {
+      background: rgba(55, 65, 81, 0.9);
+      border-color: rgba(148, 163, 184, 0.9);
+      color: #e5e7eb;
+      transform: translateY(-0.5px);
+    }
+
+    .chip:active {
+      transform: translateY(0);
+      opacity: 0.9;
+    }
+
+    /* Buttons */
+    .button-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 0;
+      font-size: 0.85rem;
+      padding: 9px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), opacity var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #22c55e);
+      color: #f9fafb;
+      box-shadow: 0 14px 30px rgba(79, 70, 229, 0.65);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px rgba(37, 99, 235, 0.7);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.6);
+      opacity: 0.95;
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(31, 41, 55, 0.95);
+      color: #e5e7eb;
+      transform: translateY(-0.5px);
+    }
+
+    .btn-icon {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    /* Output */
+    .output-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .output-label {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(107, 114, 128, 0.85);
+      color: var(--muted);
+    }
+
+    .output-area {
+      position: relative;
+    }
+
+    #resultPrompt {
+      width: 100%;
+      min-height: 150px;
+      max-height: 260px;
+      background: radial-gradient(circle at top left, var(--accent-soft), rgba(15, 23, 42, 1));
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 11px 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #e5e7eb;
+      resize: vertical;
+    }
+
+    .copy-button {
+      position: absolute;
+      bottom: 8px;
+      right: 9px;
+      font-size: 0.8rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background var(--transition), transform var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .copy-button:hover {
+      background: rgba(31, 41, 55, 0.98);
+      color: #e5e7eb;
+      transform: translateY(-0.5px);
+      border-color: rgba(209, 213, 219, 0.9);
+    }
+
+    .copy-button:active {
+      transform: translateY(0);
+      opacity: 0.95;
+    }
+
+    /* Info section */
+    .info-list {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      list-style: none;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    .info-list li::before {
+      content: "•";
+      margin-right: 6px;
+      color: #a5b4fc;
+    }
+
+    .footer-note {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px dashed rgba(55, 65, 81, 0.85);
+      padding-top: 8px;
+    }
+
+    .footer-note span {
+      color: #a5b4fc;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <main class="app-card">
+    <div class="glow-dot"></div>
+    <div class="glow-dot glow-left"></div>
+
+    <header>
+      <div class="logo-circle">
+        <span>PG</span>
+      </div>
+      <div class="title-block">
+        <h1>
+          <span class="title-gradient">PromptGen</span>
+          <span class="badge">Prompt Builder</span>
+        </h1>
+        <p class="subtitle">
+          Generator prompt ringan untuk membuat deskripsi teks berkualitas tinggi,
+          siap pakai di model AI gambar maupun video.
+        </p>
+      </div>
+    </header>
+
+    <section class="layout">
+      <!-- LEFT: FORM -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">
+              <span class="panel-title-icon"></span>
+              Atur Parameter Prompt
+            </div>
+            <p class="panel-subtitle">
+              Pilih jenis output, gaya, dan detail lain yang ingin kamu kontrol.
+            </p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="outputType">
+              Jenis Output
+              <span class="hint">Foto / video AI</span>
+            </label>
+            <select id="outputType">
+              <option value="photo">Foto / Image</option>
+              <option value="video">Video</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="subject">
+              Subjek Utama
+              <span class="hint">Apa yang ingin kamu lihat?</span>
+            </label>
+            <input
+              type="text"
+              id="subject"
+              placeholder="misal: a lone samurai standing in the rain"
+            />
+          </div>
+
+          <div class="inline-grid">
+            <div class="field">
+              <label for="style">
+                Gaya Visual
+                <span class="hint">Pilih look utama</span>
+              </label>
+              <select id="style">
+                <option value="cinematic, ultra realistic">Cinematic realistic</option>
+                <option value="hyper detailed, photo realistic">Photo realistic</option>
+                <option value="anime, detailed line art">Anime</option>
+                <option value="3d render, octane, highly detailed">3D render</option>
+                <option value="digital illustration, soft lighting">Digital illustration</option>
+                <option value="concept art, matte painting">Concept art</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="mood">
+                Mood / Suasana
+                <span class="hint">Opsional</span>
+              </label>
+              <input
+                type="text"
+                id="mood"
+                placeholder="misal: moody, dramatic, melancholic"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="setting">
+              Setting / Latar
+              <span class="hint">Dimana adegannya?</span>
+            </label>
+            <input
+              type="text"
+              id="setting"
+              placeholder="misal: neon city at night, light rain, foggy streets"
+            />
+          </div>
+
+          <div class="field video-only">
+            <label>
+              Parameter Video
+              <span class="hint">Muncul hanya jika mode video</span>
+            </label>
+            <div class="inline-grid">
+              <div class="field">
+                <label for="duration">
+                  Durasi (detik)
+                </label>
+                <input
+                  type="text"
+                  id="duration"
+                  placeholder="misal: 8"
+                />
+              </div>
+              <div class="field">
+                <label for="aspectRatio">
+                  Aspect Ratio
+                </label>
+                <select id="aspectRatio">
+                  <option value="16:9">16:9 (horizontal)</option>
+                  <option value="9:16">9:16 (vertical)</option>
+                  <option value="1:1">1:1 (square)</option>
+                  <option value="2.39:1">2.39:1 (ultra wide)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-top:6px;">
+              <label for="cameraMovement">
+                Pergerakan Kamera
+              </label>
+              <select id="cameraMovement">
+                <option value="slow cinematic tracking shot">
+                  slow cinematic tracking shot
+                </option>
+                <option value="smooth dolly in">
+                  smooth dolly in
+                </option>
+                <option value="gentle pan from left to right">
+                  gentle pan left to right
+                </option>
+                <option value="handheld, slightly shaky camera">
+                  handheld, slightly shaky camera
+                </option>
+                <option value="dynamic orbit around the subject">
+                  dynamic orbit around the subject
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="extras">
+              Detail Tambahan
+              <span class="hint">Komposisi, lighting, kualitas, dll.</span>
+            </label>
+            <textarea
+              id="extras"
+              placeholder="misal: depth of field, volumetric lighting, high contrast, 8k, highly detailed, ultra sharp focus"
+            ></textarea>
+            <div class="chips-row">
+              <span class="chip" data-fill="extras">
+                depth of field, bokeh, volumetric lighting
+              </span>
+              <span class="chip" data-fill="extras">
+                ultra detailed, 8k, sharp focus
+              </span>
+              <span class="chip" data-fill="extras">
+                soft rim light, cinematic color grading
+              </span>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button type="button" class="btn-primary" id="generateBtn">
+              <span class="btn-icon">⚡</span>
+              Generate Prompt
+            </button>
+            <button type="button" class="btn-ghost" id="clearBtn">
+              <span class="btn-icon">↺</span>
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: OUTPUT + EXPLANATION -->
+      <section class="panel panel-secondary">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">
+              <span class="panel-title-icon"></span>
+              Hasil Prompt & Tips
+            </div>
+            <p class="panel-subtitle">
+              Prompt otomatis dibuat dalam bahasa Inggris supaya lebih mudah
+              dipahami oleh model AI.
+            </p>
+          </div>
+        </div>
+
+        <div class="output-box">
+          <div class="output-header">
+            <div class="output-label">
+              <span>Prompt Akhir</span>
+              <span class="pill" id="currentModeLabel">Mode: Photo</span>
+            </div>
+          </div>
+
+          <div class="output-area">
+            <textarea
+              id="resultPrompt"
+              readonly
+              placeholder="Klik &quot;Generate Prompt&quot; setelah mengisi parameter di sebelah kiri. Prompt akan muncul di sini."
+            ></textarea>
+            <button type="button" class="copy-button" id="copyBtn">
+              <span class="btn-icon">📋</span>
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <ul class="info-list">
+          <li>
+            <strong>Subjek</strong> + <strong>setting</strong> + <strong>mood</strong> adalah core dari prompt. Tambahkan detail kecil agar hasil lebih spesifik.
+          </li>
+          <li>
+            Mode <strong>video</strong> menambahkan durasi, aspect ratio, dan pergerakan kamera ke dalam deskripsi.
+          </li>
+          <li>
+            Kamu tetap bisa mengedit prompt hasil generate sebelum dipakai ke model AI favoritmu.
+          </li>
+        </ul>
+
+        <div class="footer-note">
+          <span>Tips:</span> Jika hasil masih kurang pas, ubah 1–2 parameter saja (misalnya
+          mood atau gaya visual), lalu generate lagi. Iterasi kecil biasanya memberi
+          kontrol yang lebih halus ke output akhir.
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<script>
+  const outputTypeEl = document.getElementById("outputType");
+  const subjectEl = document.getElementById("subject");
+  const styleEl = document.getElementById("style");
+  const settingEl = document.getElementById("setting");
+  const moodEl = document.getElementById("mood");
+  const extrasEl = document.getElementById("extras");
+  const durationEl = document.getElementById("duration");
+  const aspectRatioEl = document.getElementById("aspectRatio");
+  const cameraMovementEl = document.getElementById("cameraMovement");
+
+  const generateBtn = document.getElementById("generateBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const resultPromptEl = document.getElementById("resultPrompt");
+  const currentModeLabel = document.getElementById("currentModeLabel");
+
+  const videoFields = document.querySelectorAll(".video-only");
+  const chips = document.querySelectorAll(".chip");
+
+  function updateModeUI() {
+    const mode = outputTypeEl.value;
+    const isVideo = mode === "video";
+    videoFields.forEach((el) => {
+      el.style.display = isVideo ? "block" : "none";
+    });
+    currentModeLabel.textContent = "Mode: " + (isVideo ? "Video" : "Photo");
+  }
+
+  function buildPrompt() {
+    const mode = outputTypeEl.value; // photo / video
+    const subject = subjectEl.value.trim();
+    const style = styleEl.value.trim();
+    const setting = settingEl.value.trim();
+    const mood = moodEl.value.trim();
+    const extras = extrasEl.value.trim();
+    const duration = durationEl.value.trim();
+    const aspect = aspectRatioEl.value.trim();
+    const cameraMove = cameraMovementEl.value.trim();
+
+    if (!subject) {
+      alert("Isi dulu subjek utama sebelum generate prompt 🙌");
+      subjectEl.focus();
+      return;
+    }
+
+    // Bagian utama prompt
+    let promptParts = [];
+
+    if (mode === "photo") {
+      promptParts.push("ultra detailed " + style + " photograph of " + subject);
+    } else {
+      promptParts.push(
+        "cinematic " + (duration || "8") + " seconds " + "video of " + subject
+      );
+    }
+
+    if (setting) {
+      promptParts.push("set in " + setting);
+    }
+
+    if (mood) {
+      promptParts.push(mood + " mood");
+    }
+
+    if (mode === "video") {
+      if (cameraMove) {
+        promptParts.push(cameraMove);
+      }
+      if (aspect) {
+        promptParts.push("aspect ratio " + aspect);
+      }
+    }
+
+    // Tambahan kualitas umum
+    if (mode === "photo") {
+      promptParts.push(
+        "highly detailed, intricate details, cinematic lighting, professional photography"
+      );
+    } else {
+      promptParts.push(
+        "smooth motion, filmic look, detailed environment, high dynamic range"
+      );
+    }
+
+    if (extras) {
+      promptParts.push(extras);
+    }
+
+    const finalPrompt = promptParts
+      .filter(Boolean)
+      .join(", ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    resultPromptEl.value = finalPrompt;
+  }
+
+  function clearForm() {
+    subjectEl.value = "";
+    settingEl.value = "";
+    moodEl.value = "";
+    extrasEl.value = "";
+    durationEl.value = "";
+    aspectRatioEl.selectedIndex = 0;
+    cameraMovementEl.selectedIndex = 0;
+    resultPromptEl.value = "";
+  }
+
+  async function copyPrompt() {
+    const text = resultPromptEl.value.trim();
+    if (!text) {
+      alert("Belum ada prompt untuk di-copy. Generate dulu ya.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => {
+        copyBtn.innerHTML = '<span class="btn-icon">📋</span>Copy';
+      }, 1100);
+    } catch (err) {
+      console.error(err);
+      alert("Gagal copy ke clipboard. Silakan copy manual dari kotak teks.");
+    }
+  }
+
+  // Klik chip untuk append ke textarea extras
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const target = chip.getAttribute("data-fill");
+      if (!target) return;
+      const current = extrasEl.value.trim();
+      const text = chip.textContent.trim();
+      extrasEl.value = current ? current + ", " + text : text;
+    });
+  });
+
+  outputTypeEl.addEventListener("change", updateModeUI);
+  generateBtn.addEventListener("click", buildPrompt);
+  clearBtn.addEventListener("click", clearForm);
+  copyBtn.addEventListener("click", copyPrompt);
+
+  // Inisialisasi
+  updateModeUI();
+</script>
+</body>
+</html>
